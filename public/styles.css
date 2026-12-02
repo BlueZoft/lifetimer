@@ -630,6 +630,9 @@ h1, h2, h3, p { margin: 0; }
 .budget-bar > :last-child { border-radius: 3px 999px 999px 3px; }
 .budget-bar > :only-child { border-radius: inherit; }
 .budget-bar > .budget-focus { background: var(--mint); }
+/* Rest days get muted styling */
+.campaign-day.is-rest { background: #141820; }
+.campaign-day.is-rest strong { color: #a0aab5; }
 .budget-bar > .budget-reserved { background: #6d7897; }
 .budget-bar > .budget-sleep { background: var(--lavender); }
 
@@ -950,7 +953,11 @@ legend { padding-inline: 6px; color: var(--muted); font-size: .8rem; }
 .weekday-choices { display: flex; flex-wrap: wrap; gap: 13px; }
 .campaign-days { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-top: 16px; }
 .campaign-day { background: #11151d; border: 1px solid var(--border); border-radius: 9px; padding: 10px; display: grid; gap: 3px; font-size: .75rem; }
-.campaign-day.is-today { border-color: var(--mint); }
+
+.campaign-day.is-rest { background: #141820; }
+.campaign-day.is-rest strong { color: #a0aab5; }
+.campaign-day.is-rest { background: #141820; }
+.campaign-day.is-rest strong { color: #a0aab5; }
 .campaign-day strong { color: var(--mint); }
 .campaign-goal { font-size: 1.1rem; line-height: 1.4; margin-block: 14px; overflow-wrap: anywhere; white-space: pre-wrap; }
 .history-summary { color: var(--muted); font-size: .8rem; }
@@ -959,6 +966,17 @@ legend { padding-inline: 6px; color: var(--muted); font-size: .8rem; }
 .task-item-info > strong { display: block; }
 .task-item .task-row-actions { flex-wrap: wrap; }
 .view-guidance p { white-space: pre-wrap; overflow-wrap: anywhere; }
+/* Unscheduled work warning indicator */
+.unscheduled-bar {
+  background: var(--warning);
+  color: #fff;
+  font-size: .7rem;
+  padding: 6px 8px;
+  border-radius: 4px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 @media (max-width: 600px) {
   .task-item { align-items: flex-start; flex-direction: column; gap: 10px; }
   .task-row-actions { width: 100%; justify-content: flex-start; }

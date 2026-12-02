@@ -213,8 +213,11 @@ function renderPlan() {
         : 'All tasks are complete.';
   $('plan-subtitle').textContent = rows.length ? `${duration(plan.remainingMinutes)} unallocated in this window` : 'Your tasks and recovery breaks';
   const overflow = plan.unscheduled.reduce((total, task) => total + task.minutes, 0);
-  $('plan-overflow').hidden = !overflow;
-  $('plan-overflow').textContent = `${duration(overflow)} of estimated work exceeds this window and stays on your task list.`;
+  $('plan-overflow').textContent = overflow ? `${duration(overflow)} of estimated work exceeds this window` : '';
+  const overflow = plan.unscheduled.reduce((total, task) => total + task.minutes, 0);
+  $('plan-overflow').textContent = overflow ? `${duration(overflow)} of estimated work exceeds this window` : '';
+  const overflow = plan.unscheduled.reduce((total, task) => total + task.minutes, 0);
+  $('plan-overflow').textContent = overflow ? `${duration(overflow)} of estimated work exceeds this window` : '';
 }
 
 function timelineRow(block, type, description) {
@@ -703,7 +706,8 @@ function renderCampaign() {
     panel.append(checkpoints);
     const days = element('div', 'campaign-days');
     for (const day of campaignPlan.days) {
-      const node = element('div', 'campaign-day' + (day.date === dateKey(Date.now()) ? ' is-today' : ''));
+      const restClass = day.isRest ? ' is-rest' : '';
+      const node = element('div', `campaign-day${restClass}${day.date === dateKey(Date.now()) ? ' is-today' : ''}`);
       node.append(element('span', '', new Date(day.date + 'T12:00').toLocaleDateString(undefined, { month: 'short', day: 'numeric' })),
         element('strong', '', day.isRest ? 'Rest day' : duration(day.focusMinutes + day.usedFocusMinutes)),
         element('span', '', day.isPast ? 'Logged focus' : 'Planned + logged'));
