@@ -30,7 +30,7 @@ export function focusMinutesInWindow(history, start, end) {
   }, 0);
 }
 
-export function createCampaign(tasks, settings, campaign, now = new Date(), history = []) {
+export function buildCampaign(tasks, settings, campaign, now = new Date(), history = []) {
   const start = parseDate(campaign?.startDate);
   const duration = campaign?.days;
   const outstanding = tasks.map(task => ({ ...task, remainingMinutes: taskMinutesRemaining(task) }));

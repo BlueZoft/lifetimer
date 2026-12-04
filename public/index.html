@@ -155,10 +155,6 @@
       </main>
     </div>
   </div>
-  <div id="unscheduled-bar" class="unscheduled-bar" hidden>
-    <svg class="icon"><use href="#i-alert"/></svg>
-    <span id="unscheduled-text"></span>
-  </div>
   <dialog id="tasks-dialog" aria-labelledby="tasks-heading">
     <div class="dialog-header"><div><h2 id="tasks-heading">Tasks</h2><p>LifeTimer plans tasks in this order.</p></div><button class="button button-secondary button-icon" type="button" data-close aria-label="Close tasks"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <div class="dialog-body">
@@ -204,10 +200,10 @@ Draft reviewed"></textarea></label>
     </form>
   </dialog>
 
-  <div id="campaign-dialog" aria-labelledby="campaign-dialog-heading">
-    <div class="dialog-header"><div><h2 id="campaign-dialog-heading">Start a campaign</h2><p>Set a clear outcome and give the work room to fit.</p></div><button class="button button-secondary button-icon" type="button" data-close aria-label="Close campaign"><svg class="icon"><use href="#i-close"/></svg></button></div>
+  <dialog id="campaign-dialog" aria-labelledby="campaign-dialog-heading">
+    <div class="dialog-header"><div><h2 id="campaign-dialog-heading">Start a goal plan</h2><p>Set a clear outcome and give the work room to fit.</p></div><button class="button button-secondary button-icon" type="button" data-close aria-label="Close goal plan"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <form id="campaign-form" class="dialog-body">
-      <label class="field">Campaign purpose<textarea name="goal" maxlength="500" rows="2" required placeholder="The outcome you want to achieve"></textarea>
+      <label class="field">Plan goal<textarea name="goal" maxlength="500" rows="2" required placeholder="The outcome you want to achieve"></textarea></label>
       <label class="field">Plan checkpoints, one per line<textarea name="checkpoints" maxlength="2000" rows="3" placeholder="First draft ready
 Final review complete"></textarea></label>
       <div class="field-row">
@@ -250,7 +246,7 @@ Final review complete"></textarea></label>
         <p>40 minutes is an adjustable starting point. Brief breaks can help sustain attention. <a href="https://doi.org/10.1016/j.cognition.2010.12.007" target="_blank" rel="noopener">Attention study</a></p>
         <p>The eye rule uses 20 feet (about 6 m). <a href="https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome" target="_blank" rel="noopener">American Optometric Association</a></p>
         <p>A short walk can interrupt prolonged sitting. <a href="https://www.cuimc.columbia.edu/news/short-bursts-activity-can-offset-harmful-effects-sitting" target="_blank" rel="noopener">Columbia study</a></p>
-        <p>The capacity is adjustable. Water tracking helps you stay healthy. <a href="https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html" target="_blank" rel="noopener">CDC guidance</a></p>
+        <p>The water target is a tracking goal. Needs vary, and foods and other drinks contribute. <a href="https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html" target="_blank" rel="noopener">CDC guidance</a></p>
       </details>
     </div>
   </dialog>

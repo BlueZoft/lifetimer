@@ -36,16 +36,11 @@ function taskFrom(value, now) {
   const completedMinutes = number(task.completedMinutes, 0);
   const criteria = text(task.criteria);
   const createdAt = timestamp(task.createdAt, now);
-  const revisions = Array.isArray(task.purposeHistory) ? task.purposeHistory : [];
-  if (!criteria) {
-    /* Fallback: use purpose or title as goal */
-    criteria = '';
-  }
-  
-  // Backward compatibility: preserve old goal field while adding new purpose field
-  const oldGoal = text(task.goal);
-  const newPurpose = typeof task.purpose === 'string' ? task.purpose.trim() : '';
-  
+  const revisions = Array.isArray(task.criteriaHistory) ? task.criteriaHistory : [];
+  const criteriaHistory = revisions.filter(item => typeof item?.text === 'string')
+    .map(item => ({ at: timestamp(item.at, createdAt), text: item.text }));
+  if (!criteriaHistory.length) criteriaHistory.push({ at: createdAt, text: criteria });
+  const done = typeof task.done === 'boolean' ? task.done : completedMinutes >= minutes;
   return {
     ...task,
     id: text(task.id) || crypto.randomUUID(),
@@ -54,10 +49,7 @@ function taskFrom(value, now) {
     completedMinutes,
     remainingMinutes: done ? 0 : number(task.remainingMinutes, Math.max(0, minutes - completedMinutes)),
     done,
-    // New field: purpose (what this task should achieve)
-    purpose: newPurpose || oldGoal, 
-    // Old field for backward compatibility during migration
-    goal: oldGoal,
+    goal: text(task.goal, text(task.title, 'Untitled task')),
     criteria,
     criteriaHistory,
     checkpoints: checkpoints(task.checkpoints),
@@ -81,8 +73,6 @@ function historyEntry(value, now) {
     notes: text(item.notes),
     quality: Number.isInteger(item.quality) && item.quality >= 1 && item.quality <= 5 ? item.quality : null,
     outcome: typeof item.outcome === 'string' ? item.outcome : null,
-    // Backward compatibility for history entries
-    purpose: text(item.purpose),
     goal: text(item.goal),
     criteria: text(item.criteria),
     checkpoints: checkpoints(item.checkpoints),
@@ -109,13 +99,69 @@ function validSession(value, tasks, now) {
   };
 }
 
-function taskMinutesRemaining(task) {
-  if (task.done === true) return 0;
-  if (Number.isFinite(task.remainingMinutes)) return Math.max(0, Math.ceil(task.remainingMinutes));
-  return Math.max(0, wholeMinutes(task.minutes) - wholeMinutes(task.completedMinutes));
+export function migrateState(raw, now = Date.now()) {
+  const state = object(raw);
+  const settings = { ...DEFAULT_SETTINGS, ...object(state.settings) };
+  settings.wakeTime = /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(settings.wakeTime)
+    ? settings.wakeTime : DEFAULT_SETTINGS.wakeTime;
+  settings.sleepHours = number(settings.sleepHours, DEFAULT_SETTINGS.sleepHours, 7, 9);
+  settings.focusMinutes = Math.round(number(settings.focusMinutes, DEFAULT_SETTINGS.focusMinutes, 15, 90));
+  settings.waterLitres = number(settings.waterLitres, DEFAULT_SETTINGS.waterLitres, 2, 3);
+  settings.dailyFocusHours = number(settings.dailyFocusHours, DEFAULT_SETTINGS.dailyFocusHours, 0.5, 12);
+  const tasks = Array.isArray(state.tasks) ? state.tasks.map(item => taskFrom(item, now)) : [];
+  const water = {};
+  for (const [date, amount] of Object.entries(object(state.water))) {
+    if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(date) || !Number.isFinite(amount) || amount < 0) continue;
+    const [year, month, day] = date.split('-');
+    const key = [year, month.padStart(2, '0'), day.padStart(2, '0')].join('-');
+    if (date === key || water[key] === undefined) water[key] = amount;
+  }
+  return {
+    ...state,
+    version: 2,
+    settings,
+    tasks,
+    session: validSession(state.session, tasks, now),
+    water,
+    anchor: timestamp(state.anchor, now),
+    background: state.background === true,
+    history: Array.isArray(state.history) ? state.history.map(item => historyEntry(item, now)) : [],
+    health: object(state.health),
+    campaignHistory: Array.isArray(state.campaignHistory) ? state.campaignHistory : [],
+    campaign: state.campaign && typeof state.campaign === 'object' && !Array.isArray(state.campaign)
+      ? state.campaign : null,
+  };
 }
 
-function finishSession(state, now = Date.now()) {
+export function createTask({ title, minutes, goal, criteria = '', checkpoints: titles = [] }, now = Date.now()) {
+  return taskFrom({
+    id: crypto.randomUUID(),
+    title: title.trim(),
+    minutes,
+    completedMinutes: 0,
+    remainingMinutes: minutes,
+    done: false,
+    goal: typeof goal === 'string' && goal.trim() ? goal.trim() : title.trim(),
+    criteria: criteria.trim(),
+    checkpoints: titles,
+    createdAt: now,
+  }, now);
+}
+
+export function reviseTask(task, edits, now = Date.now()) {
+  const next = { ...task };
+  if (typeof edits.title === 'string' && edits.title.trim()) next.title = edits.title.trim();
+  if (Number.isFinite(edits.remainingMinutes)) {
+    next.remainingMinutes = Math.max(0, edits.remainingMinutes);
+  }
+  if (typeof edits.criteria === 'string' && edits.criteria.trim() !== task.criteria) {
+    next.criteria = edits.criteria.trim();
+    next.criteriaHistory = [...task.criteriaHistory, { at: now, text: next.criteria }];
+  }
+  return next;
+}
+
+export function finishSession(state, now = Date.now()) {
   const session = state.session;
   if (!session) return null;
   const existing = state.history.find(entry => entry.id === session.id);
@@ -135,9 +181,7 @@ function finishSession(state, now = Date.now()) {
     focusMinutes,
     plannedMinutes: session.minutes,
     interruptions: session.interruptions,
-    // Prefer purpose if available, fall back to goal (backward compatibility)
-    purpose: session.purpose ?? task?.purpose ?? session.goal ?? task?.goal ?? '',
-    goal: session.goal ?? task?.goal ?? '',
+    goal: session.goal ?? task?.goal,
     criteria: session.criteria ?? task?.criteria,
     checkpoints: session.checkpoints ?? task?.checkpoints,
   }, now);
@@ -147,55 +191,4 @@ function finishSession(state, now = Date.now()) {
   }
   state.history.push(entry);
   return entry;
-}
-
-function wholeMinutes(value) {
-  return Number.isFinite(value) ? Math.max(0, Math.round(value)) : 0;
-}
-
-export function createTask({ title, minutes, purpose, criteria = '', checkpoints: titles = [] }, now = Date.now()) {
-  return taskFrom({
-    id: crypto.randomUUID(),
-    title: title.trim(),
-    minutes,
-    completedMinutes: 0,
-    remainingMinutes: minutes,
-    done: false,
-    purpose: typeof purpose === 'string' && purpose.trim() ? purpose.trim() : title.trim(),
-    goal: null, // New tasks use purpose directly
-    criteria: criteria.trim(),
-    checkpoints: titles,
-    createdAt: now,
-  }, now);
-}
-
-export function reviseTask(task, edits, now = Date.now()) {
-  const next = { ...task };
-  if (typeof edits.title === 'string' && edits.title.trim()) next.title = edits.title.trim();
-  if (Number.isFinite(edits.remainingMinutes)) {
-    next.remainingMinutes = Math.max(0, edits.remainingMinutes);
-  }
-  // Update purpose if provided; preserve old goal for backward compatibility
-  if ('purpose' in edits && typeof edits.purpose === 'string') {
-    next.purpose = edits.purpose.trim();
-  } else if ('goal' in edits && typeof edits.goal === 'string') {
-    /* Allow updates via old field name during transition */
-    next.purpose = edits.goal;
-  }
-  // Update criteria history when criteria changes
-  if (typeof edits.criteria === 'string' && edits.criteria.trim() !== task.criteria) {
-    next.criteria = edits.criteria.trim();
-    next.criteriaHistory = [...task.criteriaHistory, { at: now, text: next.criteria }];
-  }
-  return next;
-}
-
-export function migrateState(raw, now = Date.now()) {
-  const state = object(raw);
-  // Ensure version field exists for migration tracking  
-  if (!state.version) state.version = raw?.version || 2;
-  return {
-    ...state,
-    version: 3,
-  };
 }

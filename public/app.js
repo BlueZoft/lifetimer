@@ -1,5 +1,5 @@
 import { buildPlan, taskMinutesRemaining } from './planner.js';
-import { createCampaign, dateKey, focusMinutesInWindow } from './campaign.js';
+import { buildCampaign, dateKey, focusMinutesInWindow } from './campaign.js';
 import { migrateState, createTask, reviseTask, finishSession } from './model.js';
 import { initHealth } from './health.js';
 import { futureDayReminders } from './reminder-schedule.js';
@@ -116,10 +116,10 @@ function usedFocus(history, now) {
 function planAt(tasks, now, history = state.history) {
   const settings = { ...state.settings, usedFocusMinutes: usedFocus(history, now) };
   if (!state.campaign) return buildPlan(tasks, settings, new Date(now));
-  const campaign = createCampaign(tasks, state.settings, state.campaign, new Date(now), history);
+  const campaign = buildCampaign(tasks, state.settings, state.campaign, new Date(now), history);
   const window = buildPlan([], settings, new Date(now));
   const date = dateKey(window.windowEnd - window.workMinutes * MINUTE);
-  const today = days.find(day => day.date === date);
+  const today = campaign.days.find(day => day.date === date);
   return today ?? {
     ...window, blocks: [],
     unscheduled: tasks.filter(task => taskMinutesRemaining(task) > 0)
@@ -151,7 +151,7 @@ function calculatePlan(now) {
   const rolling = state.campaign ?? {
     startDate: dateKey(wake), days: 14, restWeekdays: [],
   };
-  campaignPlan = createCampaign(tasks, state.settings, rolling, new Date(at), history);
+  campaignPlan = buildCampaign(tasks, state.settings, rolling, new Date(at), history);
   plannedReminders = futureDayReminders(campaignPlan.days, state.settings, now, state.water).filter(reminder => {
     const date = dateKey(reminder.at);
     if (reminder.tag === 'morning-checkin') return !state.health[date]?.morning;
@@ -212,10 +212,6 @@ function renderPlan() {
         ? plan.isRest ? 'Rest day. Your work is planned for the available days.' : 'No focus block fits this window. Unfinished tasks carry forward.'
         : 'All tasks are complete.';
   $('plan-subtitle').textContent = rows.length ? `${duration(plan.remainingMinutes)} unallocated in this window` : 'Your tasks and recovery breaks';
-  const overflow = plan.unscheduled.reduce((total, task) => total + task.minutes, 0);
-  $('plan-overflow').textContent = overflow ? `${duration(overflow)} of estimated work exceeds this window` : '';
-  const overflow = plan.unscheduled.reduce((total, task) => total + task.minutes, 0);
-  $('plan-overflow').textContent = overflow ? `${duration(overflow)} of estimated work exceeds this window` : '';
   const overflow = plan.unscheduled.reduce((total, task) => total + task.minutes, 0);
   $('plan-overflow').textContent = overflow ? `${duration(overflow)} of estimated work exceeds this window` : '';
 }
@@ -545,7 +541,7 @@ function startOrPause() {
     elapsed: 0,
     runningSince: now,
     interruptions: 0,
-    goal: task.purpose,
+    goal: task.goal,
     criteria: task.criteria,
     checkpoints: task.checkpoints.map(item => ({ ...item })),
   };
@@ -583,7 +579,7 @@ function openReview(taskId, entryId) {
   $('review-session-summary').textContent = entry
     ? duration(entry.focusMinutes) + ' focus logged · ' + new Date(entry.endedAt).toLocaleString()
     : 'Record progress and choose the next step.';
-  $('review-goal').textContent = task.purpose;
+  $('review-goal').textContent = task.goal;
   $('review-criteria').textContent = task.criteria || 'No success criteria entered yet.';
   $('review-checkpoints').hidden = !task.checkpoints.length;
   $('review-checkpoint-list').replaceChildren(...task.checkpoints.map(checkpoint => {
@@ -663,7 +659,7 @@ function renderCampaign() {
   const h = element('h2', 'card-title', 'Goal plan');
   h.id = 'campaign-heading';
   title.append(h, element('p', 'card-subtitle', 'A clear outcome over 3 days, a week, or a fortnight'));
-  const button = element('button', 'button button-secondary', state.campaign ? 'End campaign' : 'Start a plan');
+  const button = element('button', 'button button-secondary', state.campaign ? 'End plan' : 'Start a plan');
   button.type = 'button';
   button.addEventListener('click', () => {
     if (state.campaign) {
@@ -686,8 +682,8 @@ function renderCampaign() {
   panel.replaceChildren(header);
   const campaign = state.campaign;
   if (campaign) {
-    panel.append(element('p', 'campaign-goal', goal));
-    panel.append(element('p', 'history-summary', startDate + ' – ' + campaignPlan.endDate +
+    panel.append(element('p', 'campaign-goal', campaign.goal));
+    panel.append(element('p', 'history-summary', campaign.startDate + ' – ' + campaignPlan.endDate +
       ' · ' + duration(state.settings.dailyFocusHours * 60) + ' daily focus allowance'));
     const checkpoints = element('div');
     for (const checkpoint of campaign.checkpoints ?? []) {
@@ -752,7 +748,7 @@ $('review-form').addEventListener('submit', event => {
   const entry = state.history.find(item => item.id === reviewingEntryId) ?? {
     id: crypto.randomUUID(), kind: 'task', taskId: task.id, title: task.title,
     startedAt: now, endedAt: now, focusMinutes: 0, plannedMinutes: 0,
-    goal: task.purpose, criteria: task.criteria, checkpoints: task.checkpoints.map(item => ({ ...item })),
+    goal: task.goal, criteria: task.criteria, checkpoints: task.checkpoints.map(item => ({ ...item })),
   };
   const remainingMinutes = done ? 0 : Number(data.get('remainingMinutes'));
   Object.assign(entry, {
