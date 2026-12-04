@@ -337,8 +337,8 @@ function setTaskEditor(task, focusInput = true) {
   taskForm.elements.minutes.value = task ? Math.max(1, Math.ceil(task.remainingMinutes)) : state.settings.focusMinutes;
   taskForm.elements.minutes.max = task ? 10080 : 1440;
   $('task-minutes-label').textContent = task ? 'Remaining minutes' : 'Estimated minutes';
-  taskForm.elements.goal.value = task?.goal ?? '';
-  taskForm.elements.goal.readOnly = !!task;
+  taskForm.elements.purpose.value = task?.purpose ?? task?.goal ?? '';
+  taskForm.elements.purpose.readOnly = !!task;
   taskForm.elements.criteria.value = task?.criteria ?? '';
   taskForm.elements.checkpoints.value = task?.checkpoints.map(item => item.title).join('\n') ?? '';
   taskForm.elements.checkpoints.readOnly = !!task;
@@ -541,7 +541,8 @@ function startOrPause() {
     elapsed: 0,
     runningSince: now,
     interruptions: 0,
-    goal: task.goal,
+    purpose: task.purpose,
+    goal: task.purpose,
     criteria: task.criteria,
     checkpoints: task.checkpoints.map(item => ({ ...item })),
   };
@@ -579,7 +580,7 @@ function openReview(taskId, entryId) {
   $('review-session-summary').textContent = entry
     ? duration(entry.focusMinutes) + ' focus logged · ' + new Date(entry.endedAt).toLocaleString()
     : 'Record progress and choose the next step.';
-  $('review-goal').textContent = task.goal;
+  $('review-goal').textContent = task.purpose ?? task.goal;
   $('review-criteria').textContent = task.criteria || 'No success criteria entered yet.';
   $('review-checkpoints').hidden = !task.checkpoints.length;
   $('review-checkpoint-list').replaceChildren(...task.checkpoints.map(checkpoint => {
@@ -631,7 +632,7 @@ function renderHistory() {
       row.append(button);
     }
     const snapshot = element('details');
-    snapshot.append(element('summary', '', entry.kind === 'task' ? 'Goal at check-in' : 'Goal at session start'), element('p', '', entry.goal),
+    snapshot.append(element('summary', '', entry.kind === 'task' ? 'Purpose at check-in' : 'Purpose at session start'), element('p', '', entry.purpose ?? entry.goal),
       element('p', '', entry.criteria || 'No success criteria entered'));
     if (entry.checkpoints?.length) {
       snapshot.append(element('p', 'timeline-meta', 'Original checkpoints'));
@@ -656,14 +657,14 @@ function renderCampaign() {
   const panel = $('campaign-panel');
   const header = element('div', 'card-header');
   const title = element('div');
-  const h = element('h2', 'card-title', 'Goal plan');
+  const h = element('h2', 'card-title', 'Campaign');
   h.id = 'campaign-heading';
   title.append(h, element('p', 'card-subtitle', 'A clear outcome over 3 days, a week, or a fortnight'));
-  const button = element('button', 'button button-secondary', state.campaign ? 'End plan' : 'Start a plan');
+  const button = element('button', 'button button-secondary', state.campaign ? 'End campaign' : 'Start a campaign');
   button.type = 'button';
   button.addEventListener('click', () => {
     if (state.campaign) {
-      if (!confirm('End this goal plan? Its original goal and checkpoints will be kept in plan history.')) return;
+      if (!confirm('End this campaign? Its original purpose and checkpoints will be kept in plan history.')) return;
       state.campaignHistory.push({ ...state.campaign, endedAt: Date.now() });
       state.campaign = null;
       refresh({ replan: true });
@@ -682,7 +683,7 @@ function renderCampaign() {
   panel.replaceChildren(header);
   const campaign = state.campaign;
   if (campaign) {
-    panel.append(element('p', 'campaign-goal', campaign.goal));
+    panel.append(element('p', 'campaign-goal', campaign.purpose ?? campaign.goal));
     panel.append(element('p', 'history-summary', campaign.startDate + ' – ' + campaignPlan.endDate +
       ' · ' + duration(state.settings.dailyFocusHours * 60) + ' daily focus allowance'));
     const checkpoints = element('div');
@@ -717,9 +718,9 @@ function renderCampaign() {
   }
   if (state.campaignHistory.length) {
     const details = element('details', 'view-guidance');
-    details.append(element('summary', '', 'Previous goal plans'));
+    details.append(element('summary', '', 'Previous campaigns'));
     for (const previous of state.campaignHistory.slice().reverse()) {
-      details.append(element('p', '', previous.goal));
+      details.append(element('p', '', previous.purpose ?? previous.goal));
       details.append(element('span', 'timeline-meta', previous.startDate + ' · ' + previous.days + ' days'));
       for (const checkpoint of previous.checkpoints ?? []) {
         details.append(element('p', '', (checkpoint.done ? '✓ ' : '○ ') + checkpoint.title));
@@ -748,7 +749,7 @@ $('review-form').addEventListener('submit', event => {
   const entry = state.history.find(item => item.id === reviewingEntryId) ?? {
     id: crypto.randomUUID(), kind: 'task', taskId: task.id, title: task.title,
     startedAt: now, endedAt: now, focusMinutes: 0, plannedMinutes: 0,
-    goal: task.goal, criteria: task.criteria, checkpoints: task.checkpoints.map(item => ({ ...item })),
+    purpose: task.purpose, goal: task.purpose, criteria: task.criteria, checkpoints: task.checkpoints.map(item => ({ ...item })),
   };
   const remainingMinutes = done ? 0 : Number(data.get('remainingMinutes'));
   Object.assign(entry, {
@@ -783,23 +784,23 @@ $('rest-weekdays').replaceChildren(...weekdays.map((day, index) => {
 $('campaign-form').addEventListener('submit', event => {
   event.preventDefault();
   const data = new FormData(event.target);
-  const goal = data.get('goal').trim();
-  if (!goal) {
-    event.target.elements.goal.setCustomValidity('Enter the outcome for this plan.');
-    event.target.elements.goal.reportValidity();
+  const purpose = data.get('purpose').trim();
+  if (!purpose) {
+    event.target.elements.purpose.setCustomValidity('Enter the purpose for this campaign.');
+    event.target.elements.purpose.reportValidity();
     return;
   }
   state.campaign = {
-    id: crypto.randomUUID(), goal, startDate: data.get('startDate'), days: Number(data.get('days')),
+    id: crypto.randomUUID(), purpose, goal: purpose, startDate: data.get('startDate'), days: Number(data.get('days')),
     restWeekdays: data.getAll('restWeekdays').map(Number), createdAt: Date.now(),
     checkpoints: data.get('checkpoints').split('\n').map(line => line.trim()).filter(Boolean)
       .map(title => ({ id: crypto.randomUUID(), title, done: false, completedAt: null })),
   };
   $('campaign-dialog').close();
   refresh({ replan: true });
-  notify('Goal plan started', 'Your task estimates have been spread across the available days.');
+  notify('Campaign started', 'Your task estimates have been spread across the available days.');
 });
-$('campaign-form').elements.goal.addEventListener('input', event => event.target.setCustomValidity(''));
+$('campaign-form').elements.purpose.addEventListener('input', event => event.target.setCustomValidity(''));
 
 document.querySelectorAll('[data-dialog]').forEach(button => {
   button.addEventListener('click', () => showDialog(button.dataset.dialog, button.hasAttribute('data-add-task')));
@@ -825,7 +826,7 @@ taskForm.addEventListener('submit', event => {
     Object.assign(task, reviseTask(task, { title, remainingMinutes: minutes, criteria: data.get('criteria') }));
   } else if (!editingId) {
     state.tasks.push(createTask({
-      title, minutes, goal: data.get('goal'), criteria: data.get('criteria'),
+      title, minutes, purpose: data.get('purpose'), criteria: data.get('criteria'),
       checkpoints: data.get('checkpoints').split('\n').map(line => line.trim()).filter(Boolean),
     }));
   }

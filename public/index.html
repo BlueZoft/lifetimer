@@ -163,11 +163,11 @@
           <label class="field">Task name<input name="title" type="text" required maxlength="100" placeholder="What are you working on?"></label>
           <label class="field"><span id="task-minutes-label">Estimated minutes</span><input name="minutes" type="number" required min="1" max="1440" value="40"></label>
         </div>
-        <label class="field">Original goal<textarea name="goal" maxlength="500" rows="2" placeholder="What should this task achieve?"></textarea></label>
+        <label class="field">Original purpose<textarea name="purpose" maxlength="500" rows="2" placeholder="What should this task achieve?"></textarea></label>
         <label class="field">Success criteria<textarea name="criteria" maxlength="1000" rows="3" placeholder="How will you know the work is successful?"></textarea></label>
         <label class="field">Original checkpoints, one per line<textarea name="checkpoints" maxlength="2000" rows="3" placeholder="Draft written
 Draft reviewed"></textarea></label>
-        <p class="field-hint" id="task-baseline-hint">Goal and checkpoint wording are kept as the original commitment. Success criteria can be revised.</p>
+        <p class="field-hint" id="task-baseline-hint">Purpose and checkpoint wording are kept as the original commitment. Success criteria can be revised.</p>
         <details id="criteria-revisions" hidden><summary>Success criteria revisions</summary><ol id="criteria-history" class="review-list"></ol></details>
         <div class="dialog-actions">
           <button id="cancel-edit" class="button button-secondary" type="button" hidden>Cancel edit</button>
@@ -184,7 +184,7 @@ Draft reviewed"></textarea></label>
     <div class="dialog-header"><div><h2 id="review-heading">Task check-in</h2><p id="review-task-title"></p></div><button class="button button-secondary button-icon" type="button" data-close aria-label="Close task check-in"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <form id="review-form" class="dialog-body">
       <p id="review-session-summary" class="card-subtitle"></p>
-      <div class="view-guidance"><h3>Original goal</h3><p id="review-goal"></p><h3>Current success criteria</h3><p id="review-criteria"></p></div>
+      <div class="view-guidance"><h3>Original purpose</h3><p id="review-goal"></p><h3>Current success criteria</h3><p id="review-criteria"></p></div>
       <fieldset id="review-checkpoints"><legend>Checkpoints achieved</legend><div id="review-checkpoint-list"></div></fieldset>
       <div class="field-row">
         <label class="field">Task outcome<select name="outcome" required><option value="">Choose an outcome</option><option value="continue">Needs more time</option><option value="done">Done</option></select></label>
@@ -201,9 +201,9 @@ Draft reviewed"></textarea></label>
   </dialog>
 
   <dialog id="campaign-dialog" aria-labelledby="campaign-dialog-heading">
-    <div class="dialog-header"><div><h2 id="campaign-dialog-heading">Start a goal plan</h2><p>Set a clear outcome and give the work room to fit.</p></div><button class="button button-secondary button-icon" type="button" data-close aria-label="Close goal plan"><svg class="icon"><use href="#i-close"/></svg></button></div>
+    <div class="dialog-header"><div><h2 id="campaign-dialog-heading">Start a campaign</h2><p>Set a clear outcome and give the work room to fit.</p></div><button class="button button-secondary button-icon" type="button" data-close aria-label="Close campaign"><svg class="icon"><use href="#i-close"/></svg></button></div>
     <form id="campaign-form" class="dialog-body">
-      <label class="field">Plan goal<textarea name="goal" maxlength="500" rows="2" required placeholder="The outcome you want to achieve"></textarea></label>
+      <label class="field">Campaign purpose<textarea name="purpose" maxlength="500" rows="2" required placeholder="The outcome you want to achieve"></textarea></label>
       <label class="field">Plan checkpoints, one per line<textarea name="checkpoints" maxlength="2000" rows="3" placeholder="First draft ready
 Final review complete"></textarea></label>
       <div class="field-row">
@@ -211,8 +211,8 @@ Final review complete"></textarea></label>
         <label class="field">Duration<select name="days"><option value="3">3 days</option><option value="7">1 week</option><option value="14">1 fortnight</option></select></label>
       </div>
       <fieldset><legend>Rest days</legend><div class="weekday-choices" id="rest-weekdays"></div></fieldset>
-      <p class="field-hint">The original goal and checkpoint wording stay in the plan. Remaining task estimates can change as you learn.</p>
-      <div class="dialog-actions"><button type="submit" class="button button-primary">Start goal plan</button></div>
+      <p class="field-hint">The original purpose and checkpoint wording stay in the campaign. Remaining task estimates can change as you learn.</p>
+      <div class="dialog-actions"><button type="submit" class="button button-primary">Start campaign</button></div>
     </form>
   </dialog>
 
@@ -246,7 +246,7 @@ Final review complete"></textarea></label>
         <p>40 minutes is an adjustable starting point. Brief breaks can help sustain attention. <a href="https://doi.org/10.1016/j.cognition.2010.12.007" target="_blank" rel="noopener">Attention study</a></p>
         <p>The eye rule uses 20 feet (about 6 m). <a href="https://www.aoa.org/healthy-eyes/eye-and-vision-conditions/computer-vision-syndrome" target="_blank" rel="noopener">American Optometric Association</a></p>
         <p>A short walk can interrupt prolonged sitting. <a href="https://www.cuimc.columbia.edu/news/short-bursts-activity-can-offset-harmful-effects-sitting" target="_blank" rel="noopener">Columbia study</a></p>
-        <p>The water target is a tracking goal. Needs vary, and foods and other drinks contribute. <a href="https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html" target="_blank" rel="noopener">CDC guidance</a></p>
+        <p>Water tracking is optional, and the target is adjustable. Needs vary; foods and other drinks contribute. <a href="https://www.cdc.gov/healthy-weight-growth/water-healthy-drinks/index.html" target="_blank" rel="noopener">CDC guidance</a></p>
       </details>
     </div>
   </dialog>

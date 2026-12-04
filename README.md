@@ -16,9 +16,9 @@ Open [LifeTimer](http://localhost:3000) and keep the terminal running. To give L
 ## Plan the work
 
 1. Set wake time, sleep, focus block length, daily focus allowance, and water goal in **Settings**. Defaults are eight hours of sleep, 40-minute blocks, four hours of focus per day, and 2.5 L of water. The four-hour allowance is an adjustable planning default. Sleep is adjustable from seven to nine hours. One hour each is reserved for personal care, exercise, meals, and buffer, leaving an 11–13-hour window in which to place focus and recovery blocks.
-2. Add a task with estimated minutes, an original goal, success criteria, and optional checkpoints. A blank goal uses the task name. Use the arrows in **Tasks** to set priority. **Replan** fits remaining estimates into the time and focus allowance still available.
-3. Edit a task to revise its current success criteria or remaining minutes. The original goal and checkpoint wording stay recorded. Success criteria changes have a dated history. Checkpoints can be confirmed during a task check-in.
-4. For a longer effort, select **Start a plan** under **Goal plan**. Choose an outcome, optional checkpoints, three days, one week, or one fortnight, and any rest weekdays. Plans can start today or tomorrow. The daily preview shows planned and logged focus, and reports work that exceeds the remaining capacity. **End campaign** keeps its original commitment and checkpoint statuses in previous plan history.
+2. Add a task with estimated minutes, an original purpose, success criteria, and optional checkpoints. A blank purpose uses the task name. Use the arrows in **Tasks** to set priority. **Replan** fits remaining estimates into the time and focus allowance still available.
+3. Edit a task to revise its current success criteria or remaining minutes. The original purpose and checkpoint wording stay recorded. Success criteria changes have a dated history. Checkpoints can be confirmed during a task check-in.
+4. For a longer effort, select **Start a campaign** under **Campaign**. Choose a purpose, optional checkpoints, three days, one week, or one fortnight, and any rest weekdays. Campaigns can start today or tomorrow. The daily preview shows planned and logged focus, and reports work that exceeds the remaining capacity. **End campaign** keeps its original purpose and checkpoint statuses in previous campaign history.
 
 The workable window begins at wake time and ends four hours before the end of the waking period. You choose when to handle the reserved activities. The daily focus allowance applies within that window, and rest weekdays receive wellness prompts. All unfinished tasks participate in the active Campaign in priority order.
 
@@ -28,7 +28,7 @@ Select **Start focus** to begin the next block. Pause and resume or end early as
 
 Ending a session records elapsed focus and opens a **Task check-in**. Choose **Needs more time** and enter the remaining estimate, or choose **Done** and confirm every original checkpoint. You can record what was accomplished, focus quality, and interruptions. Pauses provide an initial interruption count that you can correct.
 
-**Review later** leaves the session in **Work review** after closing the dialog or reloading. Review the pending session before starting another block on the same task. You can also open a task check-in directly from **Tasks**. Session history keeps the goal and success criteria that were recorded at session start.
+**Review later** leaves the session in **Work review** after closing the dialog or reloading. Review the pending session before starting another block on the same task. You can also open a task check-in directly from **Tasks**. Session history keeps the purpose and success criteria that were recorded at session start.
 
 Existing browser data is upgraded in place. Older tasks already marked complete retain that state. New session time reduces the remaining estimate while task completion is confirmed through a check-in.
 

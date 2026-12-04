@@ -41,6 +41,7 @@ function taskFrom(value, now) {
     .map(item => ({ at: timestamp(item.at, createdAt), text: item.text }));
   if (!criteriaHistory.length) criteriaHistory.push({ at: createdAt, text: criteria });
   const done = typeof task.done === 'boolean' ? task.done : completedMinutes >= minutes;
+  const purpose = text(task.purpose).trim() || text(task.goal, text(task.title, 'Untitled task'));
   return {
     ...task,
     id: text(task.id) || crypto.randomUUID(),
@@ -49,7 +50,8 @@ function taskFrom(value, now) {
     completedMinutes,
     remainingMinutes: done ? 0 : number(task.remainingMinutes, Math.max(0, minutes - completedMinutes)),
     done,
-    goal: text(task.goal, text(task.title, 'Untitled task')),
+    purpose,
+    goal: purpose,
     criteria,
     criteriaHistory,
     checkpoints: checkpoints(task.checkpoints),
@@ -59,6 +61,7 @@ function taskFrom(value, now) {
 
 function historyEntry(value, now) {
   const item = object(value);
+  const purpose = text(item.purpose).trim() || text(item.goal);
   return {
     ...item,
     id: text(item.id) || crypto.randomUUID(),
@@ -73,7 +76,8 @@ function historyEntry(value, now) {
     notes: text(item.notes),
     quality: Number.isInteger(item.quality) && item.quality >= 1 && item.quality <= 5 ? item.quality : null,
     outcome: typeof item.outcome === 'string' ? item.outcome : null,
-    goal: text(item.goal),
+    purpose,
+    goal: purpose,
     criteria: text(item.criteria),
     checkpoints: checkpoints(item.checkpoints),
   };
@@ -109,6 +113,11 @@ export function migrateState(raw, now = Date.now()) {
   settings.waterLitres = number(settings.waterLitres, DEFAULT_SETTINGS.waterLitres, 2, 3);
   settings.dailyFocusHours = number(settings.dailyFocusHours, DEFAULT_SETTINGS.dailyFocusHours, 0.5, 12);
   const tasks = Array.isArray(state.tasks) ? state.tasks.map(item => taskFrom(item, now)) : [];
+  const normalizeCampaign = value => {
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+    const purpose = text(value.purpose).trim() || text(value.goal);
+    return { ...value, purpose, goal: purpose };
+  };
   const water = {};
   for (const [date, amount] of Object.entries(object(state.water))) {
     if (!/^\d{4}-\d{1,2}-\d{1,2}$/.test(date) || !Number.isFinite(amount) || amount < 0) continue;
@@ -118,7 +127,7 @@ export function migrateState(raw, now = Date.now()) {
   }
   return {
     ...state,
-    version: 2,
+    version: 3,
     settings,
     tasks,
     session: validSession(state.session, tasks, now),
@@ -127,13 +136,16 @@ export function migrateState(raw, now = Date.now()) {
     background: state.background === true,
     history: Array.isArray(state.history) ? state.history.map(item => historyEntry(item, now)) : [],
     health: object(state.health),
-    campaignHistory: Array.isArray(state.campaignHistory) ? state.campaignHistory : [],
-    campaign: state.campaign && typeof state.campaign === 'object' && !Array.isArray(state.campaign)
-      ? state.campaign : null,
+    campaignHistory: Array.isArray(state.campaignHistory)
+      ? state.campaignHistory.map(normalizeCampaign).filter(Boolean) : [],
+    campaign: normalizeCampaign(state.campaign),
   };
 }
 
-export function createTask({ title, minutes, goal, criteria = '', checkpoints: titles = [] }, now = Date.now()) {
+export function createTask({ title, minutes, purpose, goal, criteria = '', checkpoints: titles = [] }, now = Date.now()) {
+  const originalPurpose = typeof purpose === 'string' && purpose.trim()
+    ? purpose.trim()
+    : typeof goal === 'string' && goal.trim() ? goal.trim() : title.trim();
   return taskFrom({
     id: crypto.randomUUID(),
     title: title.trim(),
@@ -141,7 +153,8 @@ export function createTask({ title, minutes, goal, criteria = '', checkpoints: t
     completedMinutes: 0,
     remainingMinutes: minutes,
     done: false,
-    goal: typeof goal === 'string' && goal.trim() ? goal.trim() : title.trim(),
+    purpose: originalPurpose,
+    goal: originalPurpose,
     criteria: criteria.trim(),
     checkpoints: titles,
     createdAt: now,
@@ -181,6 +194,7 @@ export function finishSession(state, now = Date.now()) {
     focusMinutes,
     plannedMinutes: session.minutes,
     interruptions: session.interruptions,
+    purpose: session.purpose ?? session.goal ?? task?.purpose ?? task?.goal,
     goal: session.goal ?? task?.goal,
     criteria: session.criteria ?? task?.criteria,
     checkpoints: session.checkpoints ?? task?.checkpoints,

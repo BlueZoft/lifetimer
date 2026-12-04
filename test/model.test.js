@@ -13,10 +13,11 @@ test('upgrades legacy tasks without losing their progress or completion status',
     ],
     water: { '2026-11-19': 750 },
   }, now);
-  assert.equal(state.version, 2);
+  assert.equal(state.version, 3);
   assert.equal(state.tasks[0].remainingMinutes, 45);
   assert.equal(state.tasks[0].done, false);
   assert.equal(state.tasks[0].goal, 'Draft');
+  assert.equal(state.tasks[0].purpose, 'Draft');
   assert.equal(state.tasks[1].remainingMinutes, 0);
   assert.equal(state.tasks[1].done, true);
   assert.deepEqual(state.water, { '2026-11-19': 750 });
@@ -36,6 +37,7 @@ test('revisions preserve the original goal and checkpoint wording while retainin
     goal: 'Changed goal', checkpoints: ['Changed checkpoint'], criteria: 'Include introduction and examples',
   }, now + MINUTE);
   assert.equal(next.goal, 'Publish a usable draft');
+  assert.equal(next.purpose, 'Publish a usable draft');
   assert.deepEqual(next.checkpoints.map(item => item.title), ['Outline approved', 'Draft reviewed']);
   assert.equal(next.minutes, 60);
   assert.equal(next.remainingMinutes, 90);
@@ -44,6 +46,20 @@ test('revisions preserve the original goal and checkpoint wording while retainin
     { at: now + MINUTE, text: 'Include introduction and examples' },
   ]);
   assert.equal(reviseTask(next, { criteria: next.criteria }, now + 2 * MINUTE).criteriaHistory.length, 2);
+});
+
+test('migrates purpose fields while preserving goal-only saved data', () => {
+  const state = migrateState({
+    tasks: [
+      { id: 'legacy', title: 'Legacy', minutes: 20, goal: 'Old goal' },
+      { id: 'current', title: 'Current', minutes: 30, goal: 'Old value', purpose: 'Current purpose' },
+    ],
+    campaign: { goal: 'Old campaign purpose' },
+  }, now);
+  assert.equal(state.tasks[0].purpose, 'Old goal');
+  assert.equal(state.tasks[1].goal, 'Current purpose');
+  assert.equal(state.campaign.goal, 'Old campaign purpose');
+  assert.equal(state.campaign.purpose, 'Old campaign purpose');
 });
 
 test('session history credits actual focus once and requires explicit task completion', () => {

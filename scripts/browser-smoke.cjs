@@ -60,7 +60,7 @@ test("task outcomes, health check-ins, and fortnight plans survive normal use", 
   const taskForm = page.locator("#task-form");
   await taskForm.getByLabel("Task name").fill("Write release notes");
   await taskForm.getByLabel("Estimated minutes").fill("20");
-  await taskForm.getByLabel("Original goal").fill("Ship a useful release");
+  await taskForm.getByLabel("Original purpose").fill("Ship a useful release");
   await taskForm
     .getByLabel("Success criteria")
     .fill("Release notes describe all changes.");
@@ -72,7 +72,7 @@ test("task outcomes, health check-ins, and fortnight plans survive normal use", 
     .getByRole("button", { name: "Edit Write release notes", exact: true })
     .click();
   assert.equal(
-    await taskForm.getByLabel("Original goal").getAttribute("readonly"),
+    await taskForm.getByLabel("Original purpose").getAttribute("readonly"),
     "",
   );
   await taskForm
@@ -118,6 +118,7 @@ test("task outcomes, health check-ins, and fortnight plans survive normal use", 
   assert.equal(state.tasks[0].done, false);
   assert.equal(state.tasks[0].remainingMinutes, 15);
   assert.equal(state.tasks[0].goal, "Ship a useful release");
+  assert.equal(state.tasks[0].purpose, "Ship a useful release");
   assert.equal(state.tasks[0].criteriaHistory.length, 2);
   assert.equal(state.history[0].focusMinutes, 20);
   assert.equal(state.history[0].interruptions, 1);
@@ -197,15 +198,15 @@ test("task outcomes, health check-ins, and fortnight plans survive normal use", 
     .locator("#health-dialog")
     .getByRole("button", { name: "Save check-in", exact: true })
     .click();
-  await page.getByRole("button", { name: "Start a plan", exact: true }).click();
-  await page.getByLabel("Plan goal", { exact: true }).fill("Prepare a release");
+  await page.getByRole("button", { name: "Start a campaign", exact: true }).click();
+  await page.getByLabel("Campaign purpose", { exact: true }).fill("Prepare a release");
   await page
     .getByLabel("Plan checkpoints, one per line")
     .fill("Release notes checked\nPublish ready");
   await page.getByLabel("Duration").selectOption("14");
   await page.getByLabel("Sun", { exact: true }).check();
   await page
-    .getByRole("button", { name: "Start goal plan", exact: true })
+    .getByRole("button", { name: "Start campaign", exact: true })
     .click();
   assert.equal(await page.locator(".campaign-day").count(), 14);
   await page.reload({ waitUntil: "networkidle" });
@@ -217,6 +218,8 @@ test("task outcomes, health check-ins, and fortnight plans survive normal use", 
   assert.equal(state.health["2026-11-19"].evening.interruptions, 0);
   assert.equal(state.health["2026-11-19"].activity.walks, 1);
   assert.equal(state.tasks[0].done, true);
+  assert.equal(state.campaign.purpose, "Prepare a release");
+  assert.equal(state.campaign.goal, "Prepare a release");
   await page.getByRole("button", { name: "Log 250 mL of water" }).click();
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
